@@ -1,0 +1,67 @@
+---
+# Verify playbook for the default (libvirt) scenario.
+# NOTE: verify plays do not see role defaults — expected paths below mirror
+# defaults/main.yml (anaconda_current_dir=/usr/local/anaconda); update both
+# together. Absolute conda path — the vagrant user's PATH lacks /usr/local.
+- name: Verify anaconda installation
+  hosts: all
+  gather_facts: true
+  become: true
+  tasks:
+    - name: Verify | Display role under test
+      ansible.builtin.debug:
+        var: role_under_test
+
+    - name: Verify | Collect package facts
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Verify | Collect service facts
+      ansible.builtin.service_facts:
+
+    - name: Verify | Assert installer dependency present
+      ansible.builtin.assert:
+        that:
+          - "'bzip2' in ansible_facts.packages"
+        fail_msg: "bzip2 package is not installed"
+        success_msg: "bzip2 package is installed"
+
+    - name: Verify | Stat anaconda layout paths
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: anaconda_layout
+      loop:
+        - /usr/local/anaconda
+        - /usr/local/anaconda/bin/conda
+      loop_control:
+        label: "{{ item }}"
+
+    - name: Verify | Assert anaconda install layout exists
+      # /usr/local/anaconda must be the conda home (symlink to the versioned
+      # install dir). The optional profile script only exists when
+      # option_anaconda_addtoprofile is set — not asserted here.
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+        fail_msg: "{{ item.item }} is missing"
+        success_msg: "{{ item.item }} exists"
+      loop: "{{ anaconda_layout.results }}"
+
+    - name: Verify | Report conda version via absolute path
+      ansible.builtin.command: /usr/local/anaconda/bin/conda --version
+      changed_when: false
+      register: conda_version
+
+    - name: Verify | Show conda version
+      ansible.builtin.debug:
+        msg: "conda reports {{ conda_version.stdout | trim }}"
+
+    - name: Verify | Report installed python within anaconda
+      ansible.builtin.command: /usr/local/anaconda/bin/python --version
+      changed_when: false
+      failed_when: false
+      register: anaconda_python_version
+
+    - name: Verify | Show anaconda python version
+      ansible.builtin.debug:
+        msg: "anaconda python reports {{ anaconda_python_version.stdout | trim }}"

@@ -1,13 +1,13 @@
 ---
 # defaults file for sa_python_anaconda
-anaconda_version: '5.1.0'
+anaconda_version: '2026.07-1'
 anaconda_python: 3 # 2|3
 
 anaconda_distribution: '{{ ansible_system }}-{{ ansible_machine }}'
 anaconda_name: 'Anaconda{{ anaconda_python }}-{{ anaconda_version }}-{{ anaconda_distribution }}'
 
-option_anaconda_addtoprofile: False
-option_anaconda_update_packages: True
+option_anaconda_addtoprofile: false
+option_anaconda_update_packages: true
 
 anaconda_base_dir: /usr/local
 anaconda_install_dir: '{{ anaconda_base_dir }}/{{ anaconda_name }}'

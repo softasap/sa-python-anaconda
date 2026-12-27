@@ -1,3 +1,4 @@
 ---
 # tasks file for sa_python_anaconda
-  - include_tasks: tasks_py_anaconda.yml
+- name: Anaconda | Include anaconda installation tasks
+  ansible.builtin.include_tasks: tasks_py_anaconda.yml
