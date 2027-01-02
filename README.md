@@ -1,6 +1,6 @@
 sa_python_anaconda
 ==================
-[![Build Status](https://github.com/softasap/sa-python-anaconda/workflows/CI/badge.svg?event=push)](https://github.com/softasap/sa-python-anaconda/actions?query=workflow%3ACI)
+[![Build Status](https://github.com/softasap/sa-python-anaconda/workflows/CI/badge.svg)](https://github.com/softasap/sa-python-anaconda/actions?query=workflow%3ACI)
 
 Installs [Anaconda](https://www.anaconda.com/) (data science flavor of Python)
 under `/usr/local` and exposes it via a `/usr/local/anaconda` symlink, so
