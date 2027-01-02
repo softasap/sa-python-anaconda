@@ -70,9 +70,9 @@ stderr:
 """
 
 
-from distutils.spawn import find_executable
 import os.path
 import json
+import shutil
 from ansible.module_utils.basic import AnsibleModule
 
 
@@ -162,7 +162,8 @@ def find_conda(executable):
     executable in the path. Calls `fail_json` if either of these fail.
     """
     if not executable:
-        conda = find_executable('conda')
+        # distutils.spawn was removed in Python 3.12 — use shutil.which
+        conda = shutil.which('conda')
         if conda:
             return conda
     else:
@@ -238,7 +239,7 @@ def run_conda_package_command(command_runner, name, version, command):
     try:
         return command_runner(command)
     except CondaCommandJsonDescribedError as e:
-        if 'exception_name' in e.output and e.output['exception_name'] in ('PackageNotFoundError', 'PackagesNotFoundError'):
+        if 'exception_name' in e.output and e.output['exception_name'] in ('PackageNotFoundError', 'PackagesNotFoundError', 'PackagesNotFoundInPrefixError'):
             raise CondaPackageNotFoundError(name, version)
         else:
             raise
